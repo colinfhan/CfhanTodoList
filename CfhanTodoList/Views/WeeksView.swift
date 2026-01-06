@@ -1,27 +1,21 @@
-//
-//  WeeksView.swift
-//  CfhanToDoList
-//
-//  Created by Colin Han on 2026/1/5.
-//
-
-
 import SwiftUI
 
 struct WeeksView: View {
     @EnvironmentObject var store: TodoStore
+
+    @State private var path = NavigationPath()
     @State private var showCreateWeek = false
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 ForEach(store.weeksSortedDesc()) { week in
-                    NavigationLink {
-                        WeekDetailView(week: week)
-                    } label: {
-                        VStack(alignment: .leading) {
+                    NavigationLink(value: week) {
+                        VStack(alignment: .leading, spacing: 4) {
                             Text(week.title)
                                 .font(.headline)
+
+                            // 灰色小字：周日期区间（周一 - 周日）
                             Text(store.weekRangeText(for: week.weekStart))
                                 .foregroundStyle(.secondary)
                                 .font(.subheadline)
@@ -39,13 +33,23 @@ struct WeeksView: View {
                     }
                 }
             }
+            .navigationDestination(for: TodoWeek.self) { week in
+                WeekDetailView(week: week)
+                    .environmentObject(store)
+            }
             .sheet(isPresented: $showCreateWeek) {
                 CreateWeekSheet(isPresented: $showCreateWeek)
                     .environmentObject(store)
             }
         }
+        // 关键：每次进入“周计划”Tab，都回到周列表根页面
+        .onAppear {
+            path = NavigationPath()
+        }
     }
 }
+
+// MARK: - Create week
 
 private struct CreateWeekSheet: View {
     @EnvironmentObject var store: TodoStore
@@ -55,7 +59,9 @@ private struct CreateWeekSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                DatePicker("选择某一天（自动归到那一周）", selection: $dateInThatWeek, displayedComponents: .date)
+                DatePicker("选择某一天（自动归到那一周）",
+                           selection: $dateInThatWeek,
+                           displayedComponents: .date)
             }
             .navigationTitle("新增一周")
             .toolbar {
