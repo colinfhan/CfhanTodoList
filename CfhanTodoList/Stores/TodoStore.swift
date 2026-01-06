@@ -236,13 +236,26 @@ final class TodoStore: ObservableObject {
             items.removeAll { $0.groupId == group.id }
 
         case .moveItemsToInbox:
-            guard let target = defaultGroup(in: week) else {
-                // 理论上不会发生；兜底：直接删除事项
-                items.removeAll { $0.groupId == group.id }
-                break
-            }
-            for i in items.indices where items[i].groupId == group.id {
-                items[i].groupId = target.id
+            guard let target = defaultGroup(in: week) else { break }
+
+            // 目标（默认分组）当前最后一个 sortIndex
+            var nextSort = (items
+                .filter { $0.groupId == target.id }
+                .map(\.sortIndex)
+                .max() ?? -1) + 1
+
+            // 取出来源分组的事项，按它们原本顺序追加
+            let sourceItems = items
+                .filter { $0.groupId == group.id }
+                .sorted { $0.sortIndex < $1.sortIndex }
+
+            // 逐个“改groupId + 重新编号sortIndex”
+            for s in sourceItems {
+                if let idx = items.firstIndex(where: { $0.id == s.id }) {
+                    items[idx].groupId = target.id
+                    items[idx].sortIndex = nextSort
+                    nextSort += 1
+                }
             }
         }
 

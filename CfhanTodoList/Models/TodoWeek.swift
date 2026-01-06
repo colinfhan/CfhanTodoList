@@ -8,7 +8,7 @@
 
 import Foundation
 
-struct TodoWeek: Identifiable, Codable, Equatable {
+struct TodoWeek: Identifiable, Codable, Equatable, Hashable {
     var id: UUID = UUID()
     /// 这周的周一日期（用它做唯一标识也行）
     var weekStart: Date
