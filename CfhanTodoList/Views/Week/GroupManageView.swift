@@ -43,7 +43,7 @@ struct GroupManageView: View {
                     }
                 }
                 .contextMenu {
-                    if group.name != "默认" {
+                    if group.name != Constants.Groups.defaultGroupName {
                         Button("重命名") {
                             renamingGroup = group
                             renamingName = group.name
@@ -64,7 +64,7 @@ struct GroupManageView: View {
                 let weekGroups = store.groups(in: week)
                 guard let first = offsets.first else { return }
                 let g = weekGroups[first]
-                guard g.name != "默认" else { return } // 默认分组不可删除
+                guard g.name != Constants.Groups.defaultGroupName else { return } // 默认分组不可删除
                 deletingGroup = g
                 showDeleteDialog = true
             }
@@ -109,7 +109,7 @@ struct GroupManageView: View {
                 store.deleteGroup(group, in: week, mode: .deleteItems)
                 deletingGroup = nil
             }
-            Button("删除分组并把事项移动到「默认」") {
+            Button("删除分组并把事项移动到「\(Constants.Groups.defaultGroupName)」") {
                 store.deleteGroup(group, in: week, mode: .moveItemsToInbox)
                 deletingGroup = nil
             }

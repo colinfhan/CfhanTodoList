@@ -13,7 +13,7 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section("关于") {
-                    Text("CfhanTodoList")
+                    Text(Constants.UI.appName)
                 }
             }
             .navigationTitle("设置")

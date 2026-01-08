@@ -10,9 +10,22 @@
 		5DD4CE032F0BED3F00C94D57 /* CfhanTodoList.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CfhanTodoList.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		5DC8934D2F0F7C1D006C5436 /* Exceptions for "CfhanTodoList" folder in "CfhanTodoList" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 5DA172042F0B8DE7001D5CDB /* CfhanTodoList */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		5DA172072F0B8DE7001D5CDB /* CfhanTodoList */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				5DC8934D2F0F7C1D006C5436 /* Exceptions for "CfhanTodoList" folder in "CfhanTodoList" target */,
+			);
 			path = CfhanTodoList;
 			sourceTree = "<group>";
 		};
@@ -248,6 +261,10 @@
 				DEVELOPMENT_TEAM = TA7ZCHSU3V;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CfhanTodoList/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "每周提醒事项";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "选择待办事项的地点";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -276,6 +293,10 @@
 				DEVELOPMENT_TEAM = TA7ZCHSU3V;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CfhanTodoList/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "每周提醒事项";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "选择待办事项的地点";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

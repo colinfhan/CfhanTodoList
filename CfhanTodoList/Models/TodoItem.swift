@@ -20,6 +20,9 @@ struct TodoItem: Identifiable, Codable, Equatable {
     var notes: String = ""
     var isDone: Bool = false
     var createdAt: Date = Date()
-
     var sortIndex: Int
+    
+    var locationLat: Double? = nil
+    var locationLon: Double? = nil
+    var locationAddress: String = ""
 }

@@ -15,8 +15,8 @@ final class TodoStore: ObservableObject {
     @Published var groups: [TodoGroup] = [] { didSet { save() } }
     @Published var items: [TodoItem] = [] { didSet { save() } }
 
-    private let storageKey = "cfhan_todos_v3"
-    private let defaultGroupName = "默认"
+    private let storageKey = Constants.Storage.storageKey
+    private let defaultGroupName = Constants.Groups.defaultGroupName
 
     struct Payload: Codable {
         var weeks: [TodoWeek]
@@ -55,10 +55,10 @@ final class TodoStore: ObservableObject {
         weeks.append(newWeek)
 
         // 给新周创建默认分组
-        let defaultGroup = TodoGroup(weekId: newWeek.id, name: "默认", sortIndex: 0)
-        let work  = TodoGroup(weekId: newWeek.id, name: "工作", sortIndex: 1)
-        let life  = TodoGroup(weekId: newWeek.id, name: "生活", sortIndex: 2)
-        groups.append(contentsOf: [defaultGroup, work, life])
+        let defaultGroups = Constants.Groups.defaultGroupTemplates.enumerated().map { index, name in
+            TodoGroup(weekId: newWeek.id, name: name, sortIndex: index)
+        }
+        groups.append(contentsOf: defaultGroups)
 
         return newWeek
     }
@@ -119,11 +119,10 @@ final class TodoStore: ObservableObject {
         let week = TodoWeek(weekStart: ws, title: weekTitle(for: ws))
         weeks.append(week)
         // 默认分组
-        groups.append(contentsOf: [
-            TodoGroup(weekId: week.id, name: "默认", sortIndex: 0),
-            TodoGroup(weekId: week.id, name: "工作", sortIndex: 1),
-            TodoGroup(weekId: week.id, name: "生活", sortIndex: 2)
-        ])
+        let defaultGroups = Constants.Groups.defaultGroupTemplates.enumerated().map { index, name in
+            TodoGroup(weekId: week.id, name: name, sortIndex: index)
+        }
+        groups.append(contentsOf: defaultGroups)
         return week
     }
 
@@ -169,6 +168,48 @@ final class TodoStore: ObservableObject {
         guard !trimmedTitle.isEmpty, let idx = items.firstIndex(of: item) else { return }
         items[idx].title = trimmedTitle
         items[idx].notes = newNotes
+    }
+    
+    func updateItemDetail(
+        itemId: UUID,
+        newTitle: String,
+        newNotes: String,
+        newGroupId: UUID,
+        location: (lat: Double, lon: Double)?,
+        address: String
+    ) {
+        let trimmedTitle = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedTitle.isEmpty,
+              let idx = items.firstIndex(where: { $0.id == itemId }) else { return }
+
+        // 如果换组：把它追加到目标组最后，并从原组“移除”顺序后归一化
+        let oldGroupId = items[idx].groupId
+        if oldGroupId != newGroupId {
+            // 目标组末尾 sortIndex
+            let maxSort = items
+                .filter { $0.groupId == newGroupId }
+                .map(\.sortIndex)
+                .max() ?? -1
+
+            items[idx].groupId = newGroupId
+            items[idx].sortIndex = maxSort + 1
+
+            // 旧组 sortIndex 归一化
+            normalizeItemSortIndex(forGroupId: oldGroupId)
+        }
+
+        items[idx].title = trimmedTitle
+        items[idx].notes = newNotes
+
+        if let loc = location {
+            items[idx].locationLat = loc.lat
+            items[idx].locationLon = loc.lon
+            items[idx].locationAddress = address
+        } else {
+            items[idx].locationLat = nil
+            items[idx].locationLon = nil
+            items[idx].locationAddress = ""
+        }
     }
     
     func moveItems(in group: TodoGroup, from source: IndexSet, to destination: Int) {
